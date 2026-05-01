@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-dark-900 text-white min-h-screen font-sans;
+    background-image: 
+      radial-gradient(circle at 15% 50%, rgba(0, 243, 255, 0.05), transparent 25%),
+      radial-gradient(circle at 85% 30%, rgba(181, 0, 255, 0.05), transparent 25%);
+    background-attachment: fixed;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-dark-900;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-dark-700 rounded-full hover:bg-dark-600 transition-colors;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-glass backdrop-blur-md border border-white/10 rounded-2xl shadow-glass;
+  }
+  
+  .neon-text-blue {
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.7);
+  }
+  
+  .neon-text-purple {
+    text-shadow: 0 0 10px rgba(181, 0, 255, 0.7);
+  }
+
+  .btn-neon {
+    @apply relative overflow-hidden bg-transparent border border-neon-blue text-neon-blue font-bold py-2 px-4 rounded-lg transition-all duration-300 hover:shadow-neon-blue hover:bg-neon-blue/10;
+  }
+  
+  .input-neon {
+    @apply bg-dark-800 border border-dark-600 rounded-md text-white px-3 py-2 focus:outline-none focus:border-neon-blue focus:shadow-neon-blue transition-all w-full;
+  }
+}
+
+/* Background animated elements */
+.particles-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #00f3ff;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #00f3ff;
+  animation: float-particle linear infinite;
+}
+
+@keyframes float-particle {
+  0% {
+    transform: translateY(100vh) scale(0);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-100px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Stadium Spotlight & Fire Glow */
+.stadium-spotlight {
+  position: absolute;
+  top: -50%;
+  left: 50%;
+  width: 150vw;
+  height: 150vw;
+  background: radial-gradient(circle, rgba(255,215,0,0.15) 0%, transparent 60%);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: spotlight-pulse 4s ease-in-out infinite alternate;
+  z-index: 0;
+}
+
+@keyframes spotlight-pulse {
+  0% { transform: translateX(-50%) scale(0.9); opacity: 0.8; }
+  100% { transform: translateX(-50%) scale(1.1); opacity: 1; }
+}
+
+.fire-glow {
+  animation: fire-flicker 3s infinite alternate;
+}
+
+@keyframes fire-flicker {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(255, 69, 0, 0.4), 0 0 40px rgba(255, 140, 0, 0.4), inset 0 0 15px rgba(255, 215, 0, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(255, 69, 0, 0.6), 0 0 60px rgba(255, 140, 0, 0.6), inset 0 0 25px rgba(255, 215, 0, 0.4);
+  }
+}
+
+.champion-text-glow {
+  text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #facc15, 0 0 40px #facc15, 0 0 50px #eab308, 0 0 60px #eab308, 0 0 70px #eab308;
+}
