@@ -3,18 +3,33 @@ import Hero from './components/Hero';
 import Fixtures from './components/Fixtures';
 import Leaderboard from './components/Leaderboard';
 import FinalMatch from './components/FinalMatch';
-import { INITIAL_PLAYERS, INITIAL_MATCHES, calculateLeaderboard } from './utils/tournamentData';
+import SetupScreen from './components/SetupScreen';
+import { calculateLeaderboard } from './utils/tournamentData';
 
 function App() {
-  const [players, setPlayers] = useState(INITIAL_PLAYERS);
-  const [matches, setMatches] = useState(INITIAL_MATCHES);
+  const [phase, setPhase] = useState('setup'); // 'setup' | 'active'
+  const [tournamentType, setTournamentType] = useState('League + Final');
+  
+  const [players, setPlayers] = useState([]);
+  const [matches, setMatches] = useState([]);
   const [finalMatch, setFinalMatch] = useState(null);
+
+  const handleStartTournament = (initialPlayers, initialMatches, type) => {
+    setPlayers(initialPlayers);
+    setMatches(initialMatches);
+    setTournamentType(type);
+    setPhase('active');
+  };
 
   // Auto-calculate leaderboard whenever matches change
   useEffect(() => {
-    const updatedPlayers = calculateLeaderboard(matches, INITIAL_PLAYERS);
-    setPlayers(updatedPlayers);
-  }, [matches]);
+    if (phase === 'active' && players.length > 0) {
+      // Need original players data to reset stats properly in calculateLeaderboard
+      // We pass the current players array but calculateLeaderboard resets stats internally
+      const updatedPlayers = calculateLeaderboard(matches, players);
+      setPlayers(updatedPlayers);
+    }
+  }, [matches, phase]);
 
   const handleUpdateScore = (matchId, score1, score2) => {
     setMatches(prevMatches => 
@@ -37,18 +52,20 @@ function App() {
   };
 
   const handleReset = () => {
-    if (window.confirm("Are you sure you want to reset the entire tournament?")) {
-      setMatches(INITIAL_MATCHES);
+    if (window.confirm("Are you sure you want to completely reset and go back to the setup screen?")) {
+      setPhase('setup');
+      setPlayers([]);
+      setMatches([]);
       setFinalMatch(null);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   // Check if league is finished
-  const allLeagueMatchesCompleted = matches.every(m => m.status === 'Completed');
+  const allLeagueMatchesCompleted = matches.length > 0 && matches.every(m => m.status === 'Completed');
 
   useEffect(() => {
-    if (allLeagueMatchesCompleted && !finalMatch) {
+    if (phase === 'active' && allLeagueMatchesCompleted && !finalMatch && tournamentType === 'League + Final') {
       // Create final match with top 2
       setFinalMatch({
         id: 'f1',
@@ -62,7 +79,7 @@ function App() {
         document.getElementById('final-section')?.scrollIntoView({ behavior: 'smooth' });
       }, 500);
     }
-  }, [allLeagueMatchesCompleted, players, finalMatch]);
+  }, [allLeagueMatchesCompleted, players, finalMatch, phase, tournamentType]);
 
   const stats = useMemo(() => {
     return {
@@ -73,8 +90,12 @@ function App() {
     };
   }, [matches, players]);
 
+  if (phase === 'setup') {
+    return <SetupScreen onStartTournament={handleStartTournament} />;
+  }
+
   return (
-    <div className="min-h-screen relative overflow-x-hidden">
+    <div className="min-h-screen relative overflow-x-hidden bg-dark-900">
       {/* Navigation / Header */}
       <nav className="fixed top-0 left-0 w-full z-50 bg-dark-900/80 backdrop-blur-md border-b border-white/10 px-6 py-4 flex justify-between items-center">
         <div className="flex items-center gap-2">
@@ -88,7 +109,7 @@ function App() {
         <div className="flex gap-4">
           <button onClick={() => document.getElementById('leaderboard').scrollIntoView({ behavior: 'smooth' })} className="text-gray-400 hover:text-white transition-colors text-sm uppercase tracking-widest font-bold">Leaderboard</button>
           <button onClick={() => document.getElementById('fixtures').scrollIntoView({ behavior: 'smooth' })} className="text-gray-400 hover:text-white transition-colors text-sm uppercase tracking-widest font-bold">Fixtures</button>
-          {allLeagueMatchesCompleted && (
+          {allLeagueMatchesCompleted && tournamentType === 'League + Final' && (
             <button onClick={() => document.getElementById('final-section').scrollIntoView({ behavior: 'smooth' })} className="text-yellow-400 font-bold hover:text-yellow-300 transition-colors text-sm uppercase tracking-widest animate-pulse">Finals</button>
           )}
         </div>
@@ -105,7 +126,7 @@ function App() {
           <Fixtures matches={matches} onUpdateScore={handleUpdateScore} />
         </div>
 
-        {allLeagueMatchesCompleted && finalMatch && (
+        {allLeagueMatchesCompleted && finalMatch && tournamentType === 'League + Final' && (
           <div id="final-section" className="mt-20">
             <FinalMatch 
               finalists={[players[0], players[1]]} 

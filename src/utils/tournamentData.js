@@ -1,28 +1,67 @@
-export const INITIAL_PLAYERS = [
-  { id: 'p1', name: 'Ronak', matchesPlayed: 0, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0 },
-  { id: 'p2', name: 'Arya Brata', matchesPlayed: 0, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0 },
-  { id: 'p3', name: 'Toofan', matchesPlayed: 0, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0 },
-  { id: 'p4', name: 'Suman', matchesPlayed: 0, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0 },
-  { id: 'p5', name: 'Abhilash', matchesPlayed: 0, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0 },
-];
+export const createPlayersData = (namesArray) => {
+  return namesArray.map((name, index) => ({
+    id: `p${index + 1}`,
+    name,
+    matchesPlayed: 0,
+    wins: 0,
+    draws: 0,
+    losses: 0,
+    goalsFor: 0,
+    goalsAgainst: 0,
+    goalDifference: 0,
+    points: 0
+  }));
+};
 
-export const INITIAL_MATCHES = [
-  // Round 1
-  { id: 'm1', round: 1, player1: 'Ronak', player2: 'Arya Brata', score1: null, score2: null, status: 'Upcoming' },
-  { id: 'm2', round: 1, player1: 'Toofan', player2: 'Suman', score1: null, score2: null, status: 'Upcoming' },
-  // Round 2
-  { id: 'm3', round: 2, player1: 'Ronak', player2: 'Toofan', score1: null, score2: null, status: 'Upcoming' },
-  { id: 'm4', round: 2, player1: 'Arya Brata', player2: 'Abhilash', score1: null, score2: null, status: 'Upcoming' },
-  // Round 3
-  { id: 'm5', round: 3, player1: 'Ronak', player2: 'Suman', score1: null, score2: null, status: 'Upcoming' },
-  { id: 'm6', round: 3, player1: 'Toofan', player2: 'Abhilash', score1: null, score2: null, status: 'Upcoming' },
-  // Round 4
-  { id: 'm7', round: 4, player1: 'Ronak', player2: 'Abhilash', score1: null, score2: null, status: 'Upcoming' },
-  { id: 'm8', round: 4, player1: 'Suman', player2: 'Arya Brata', score1: null, score2: null, status: 'Upcoming' },
-  // Round 5
-  { id: 'm9', round: 5, player1: 'Arya Brata', player2: 'Toofan', score1: null, score2: null, status: 'Upcoming' },
-  { id: 'm10', round: 5, player1: 'Suman', player2: 'Abhilash', score1: null, score2: null, status: 'Upcoming' },
-];
+export const generateFixtures = (playersArray) => {
+  let players = [...playersArray];
+  const isOdd = players.length % 2 !== 0;
+  
+  if (isOdd) {
+    players.push({ id: 'bye', name: 'BYE' });
+  }
+
+  const numPlayers = players.length;
+  const numRounds = numPlayers - 1;
+  const matchesPerRound = numPlayers / 2;
+
+  const matches = [];
+  let matchIdCounter = 1;
+
+  const fixedPlayer = players[0];
+  let rotatingPlayers = players.slice(1);
+
+  for (let round = 1; round <= numRounds; round++) {
+    for (let match = 0; match < matchesPerRound; match++) {
+      let p1, p2;
+      
+      if (match === 0) {
+        p1 = fixedPlayer;
+        p2 = rotatingPlayers[rotatingPlayers.length - 1];
+      } else {
+        p1 = rotatingPlayers[match - 1];
+        p2 = rotatingPlayers[rotatingPlayers.length - 1 - match];
+      }
+
+      if (p1.name !== 'BYE' && p2.name !== 'BYE') {
+        matches.push({
+          id: `m${matchIdCounter++}`,
+          round: round,
+          player1: p1.name,
+          player2: p2.name,
+          score1: null,
+          score2: null,
+          status: 'Upcoming'
+        });
+      }
+    }
+    // Rotate players: last element moves to the front
+    const lastPlayer = rotatingPlayers.pop();
+    rotatingPlayers.unshift(lastPlayer);
+  }
+
+  return matches;
+};
 
 export const calculateLeaderboard = (matches, playersData) => {
   // Reset stats

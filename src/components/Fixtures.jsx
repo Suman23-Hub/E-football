@@ -3,8 +3,8 @@ import MatchCard from './MatchCard';
 import { motion } from 'framer-motion';
 
 const Fixtures = ({ matches, onUpdateScore }) => {
-  // Group matches by round
-  const rounds = [1, 2, 3, 4, 5];
+  // Extract unique rounds and sort them
+  const rounds = [...new Set(matches.map(m => m.round))].sort((a, b) => a - b);
 
   return (
     <section className="py-12 px-4 max-w-7xl mx-auto z-10 relative">
