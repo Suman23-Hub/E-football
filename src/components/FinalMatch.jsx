@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { Trophy, Crown, Play, CheckCircle, RefreshCcw } from 'lucide-react';
+import { saveTournament } from '../utils/storage';
 
-const FinalMatch = ({ finalists, finalMatchData, onUpdateFinalScore, onResetTournament }) => {
+const FinalMatch = ({ finalists, finalMatchData, onUpdateFinalScore, onResetTournament, tournamentContext }) => {
   const [s1, setS1] = useState(finalMatchData?.score1 !== null ? finalMatchData.score1 : '');
   const [s2, setS2] = useState(finalMatchData?.score2 !== null ? finalMatchData.score2 : '');
   const [winner, setWinner] = useState(null);
@@ -20,9 +21,24 @@ const FinalMatch = ({ finalists, finalMatchData, onUpdateFinalScore, onResetTour
       if (winPlayer && !winner) {
         setWinner(winPlayer);
         fireConfetti();
+        
+        // Save to History
+        if (tournamentContext) {
+          saveTournament({
+            name: `Championship Final`,
+            type: tournamentContext.type,
+            playersCount: tournamentContext.playersCount,
+            champion: winPlayer.name,
+            runnerUp: winPlayer === finalists[0] ? finalists[1].name : finalists[0].name,
+            topScorer: [...tournamentContext.standings].sort((a,b)=>b.goalsFor - a.goalsFor)[0],
+            totalMatches: tournamentContext.matches.length + 1,
+            standings: tournamentContext.standings,
+            matches: [...tournamentContext.matches, finalMatchData]
+          });
+        }
       }
     }
-  }, [finalMatchData, finalists, winner]);
+  }, [finalMatchData, finalists, winner, tournamentContext]);
 
   const fireConfetti = () => {
     const duration = 15 * 1000;
