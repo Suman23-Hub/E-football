@@ -192,14 +192,14 @@ function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-dark-900 text-white font-sans overflow-x-hidden">
+    <div className="min-h-screen bg-dark-900 text-white font-sans overflow-x-hidden">
       <Sidebar 
         currentView={currentView} 
         onViewChange={setCurrentView} 
         allLeagueMatchesCompleted={allLeagueMatchesCompleted}
         tournamentType={tournamentType}
       />
-      <div className="flex-1 ml-20 md:ml-64 relative min-h-screen flex flex-col">
+      <div className="ml-20 md:ml-64 relative min-h-screen flex flex-col">
         {renderView()}
       </div>
     </div>

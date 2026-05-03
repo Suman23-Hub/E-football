@@ -47,7 +47,7 @@ const Hero = ({ totalPlayers, matchesPlayed, remainingMatches, currentLeader }) 
           >
             <Trophy className="w-32 h-32 text-neon-blue" />
           </motion.div>
-          <h1 className="text-5xl md:text-7xl font-black mb-4 tracking-tighter uppercase">
+          <h1 className="text-3xl sm:text-5xl md:text-7xl font-black mb-4 tracking-tighter uppercase break-words">
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-neon-blue via-neon-purple to-neon-cyan animate-pulse-glow">
               E-Football
             </span>
@@ -55,7 +55,7 @@ const Hero = ({ totalPlayers, matchesPlayed, remainingMatches, currentLeader }) 
             <span className="text-white neon-text-blue">Championship</span>
           </h1>
         </div>
-        <p className="text-dark-600 text-lg md:text-xl max-w-2xl mx-auto text-gray-400">
+        <p className="text-dark-600 text-sm sm:text-lg md:text-xl max-w-2xl mx-auto text-gray-400">
           The ultimate battle for glory. 5 Players. 1 Champion.
         </p>
       </motion.div>

@@ -63,7 +63,7 @@ const MatchCard = ({ match, onUpdateScore }) => {
               <input 
                 type="number" 
                 min="0"
-                className="w-12 h-10 text-center input-neon text-lg font-bold" 
+                className="w-10 sm:w-12 h-10 text-center input-neon text-lg font-bold" 
                 value={s1} 
                 onChange={(e) => setS1(e.target.value)}
               />
@@ -71,7 +71,7 @@ const MatchCard = ({ match, onUpdateScore }) => {
               <input 
                 type="number" 
                 min="0"
-                className="w-12 h-10 text-center input-neon text-lg font-bold" 
+                className="w-10 sm:w-12 h-10 text-center input-neon text-lg font-bold" 
                 value={s2} 
                 onChange={(e) => setS2(e.target.value)}
               />
